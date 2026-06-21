@@ -26,12 +26,28 @@ def _extract_pages_pypdf(data: bytes) -> list[str]:
     return [(page.extract_text() or "") for page in reader.pages]
 
 
+def _docling_converter():
+    """Build a Docling converter pinned to CPU. The embedder + cross-encoder + LLM
+    already occupy the GPU; on an 8 GB card Docling's layout/OCR models on top would
+    exhaust VRAM. Docling runs once per PDF, so CPU here is a fine trade."""
+    from docling.document_converter import DocumentConverter, PdfFormatOption
+    from docling.datamodel.base_models import InputFormat
+    from docling.datamodel.pipeline_options import PdfPipelineOptions
+
+    try:
+        from docling.datamodel.accelerator_options import AcceleratorDevice, AcceleratorOptions
+    except Exception:  # older docling exposed these from pipeline_options
+        from docling.datamodel.pipeline_options import AcceleratorDevice, AcceleratorOptions  # type: ignore
+
+    opts = PdfPipelineOptions()
+    opts.accelerator_options = AcceleratorOptions(device=AcceleratorDevice.CPU)
+    return DocumentConverter(format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=opts)})
+
+
 def _parse_docling(data: bytes) -> list[Chunk]:
     # Lazy: requires the `ml` extra. Best-effort mapping of Docling nodes -> Chunks.
-    from docling.document_converter import DocumentConverter  # type: ignore
-
     source = io.BytesIO(data)
-    result = DocumentConverter().convert(source)
+    result = _docling_converter().convert(source)
     chunks: list[Chunk] = []
     section = "Body"
     for item in getattr(result.document, "texts", []):
