@@ -135,10 +135,17 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     }
     reply.hijack();
     const raw = reply.raw;
+    // reply.hijack() bypasses the @fastify/cors hook, so set the CORS header here
+    // by hand — otherwise a cross-origin EventSource (e.g. the Netlify frontend)
+    // is blocked. Reflect the request origin when it is allowed.
+    const origin = req.headers.origin;
+    const allowOrigin =
+      origin && (corsOrigins.length === 0 || corsOrigins.includes(origin)) ? origin : undefined;
     raw.writeHead(200, {
       "content-type": "text/event-stream",
       "cache-control": "no-cache",
       connection: "keep-alive",
+      ...(allowOrigin ? { "access-control-allow-origin": allowOrigin } : {}),
     });
 
     let sent = 0;
