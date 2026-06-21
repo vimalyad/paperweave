@@ -104,17 +104,26 @@ export async function runPipeline(
   // base64-inflated through the orchestrator (Phase 4's streaming intent).
   emit(5, "Ingestion & Parsing", "start");
   let claimsExtracted = 0;
+  let ingestFailures = 0;
   for (const entry of resolution.manifest) {
     if (entry.status !== "RESOLVED_CACHE" && entry.status !== "RESOLVED_DOWNLOAD") continue;
     if (!entry.storagePointer) continue;
-    const res = await deps.parsing.ingest({
-      projectId: request.projectId,
-      documentDoi: entry.doi,
-      storagePointer: entry.storagePointer,
-    });
-    claimsExtracted += res.claimsExtracted;
+    try {
+      const res = await deps.parsing.ingest({
+        projectId: request.projectId,
+        documentDoi: entry.doi,
+        storagePointer: entry.storagePointer,
+      });
+      claimsExtracted += res.claimsExtracted;
+    } catch {
+      // One document failing (a flaky parse, a transient LLM/service drop) must not
+      // sink the whole brief — skip it and press on with the rest.
+      ingestFailures += 1;
+    }
   }
-  emit(5, "Ingestion & Parsing", "done", `${claimsExtracted} claims`);
+  const ingestDetail =
+    ingestFailures > 0 ? `${claimsExtracted} claims (${ingestFailures} skipped)` : `${claimsExtracted} claims`;
+  emit(5, "Ingestion & Parsing", "done", ingestDetail);
 
   // Phase 6 — Cross-Source Synthesis & Polarity (service)
   emit(6, "Synthesis & Polarity", "start");

@@ -50,10 +50,16 @@ for svc in ranking parsing synthesis; do
 done
 
 # --- 4. Python services ------------------------------------------------------
-echo "→ Starting Python services"
-(cd services/ranking   && uv run python -m udaan_ranking)   >"$LOG_DIR/ranking.log"   2>&1 & PIDS+=($!)
-(cd services/parsing   && uv run python -m udaan_parsing)   >"$LOG_DIR/parsing.log"   2>&1 & PIDS+=($!)
-(cd services/synthesis && uv run python -m udaan_synthesis) >"$LOG_DIR/synthesis.log" 2>&1 & PIDS+=($!)
+# Set ML_EXTRAS=1 (in infra/.env) to run with every optional extra per service:
+# ml (embeddings, cross-encoder reranker, sklearn clustering, Docling), s3 (boto3 — the
+# parser reads PDFs from the vault), and qdrant (claims persist so synthesis sees them).
+# uv run must be told the extras, or it prunes them back out to match the default deps.
+ML_FLAG=""
+[ "${ML_EXTRAS:-0}" = "1" ] && ML_FLAG="--all-extras"
+echo "→ Starting Python services${ML_FLAG:+ (with ml extras)}"
+(cd services/ranking   && uv run $ML_FLAG python -m udaan_ranking)   >"$LOG_DIR/ranking.log"   2>&1 & PIDS+=($!)
+(cd services/parsing   && uv run $ML_FLAG python -m udaan_parsing)   >"$LOG_DIR/parsing.log"   2>&1 & PIDS+=($!)
+(cd services/synthesis && uv run $ML_FLAG python -m udaan_synthesis) >"$LOG_DIR/synthesis.log" 2>&1 & PIDS+=($!)
 
 # --- 5. Orchestrator API + Web UI -------------------------------------------
 echo "→ Starting orchestrator API + web UI"
