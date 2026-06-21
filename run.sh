@@ -66,14 +66,14 @@ cat <<EOF
   Udaan is starting up
 ────────────────────────────────────────────────────────────
   Web UI            http://localhost:5173
-  Orchestrator API  http://localhost:8080
+  Orchestrator API  http://localhost:${PORT:-8080}
   Ranking :8001   Parsing :8002   Synthesis :8003
   Qdrant            http://localhost:6333
   MinIO console     http://localhost:9001  (${MINIO_ROOT_USER:-minioadmin}/${MINIO_ROOT_PASSWORD:-minioadmin})
 
   Logs:  .logs/*.log
-  LLM:   ensure 'ollama serve' is running and 'ollama pull ${LLM_MODEL:-qwen2.5:7b-instruct-q4_K_M}'
-         (the pipeline degrades gracefully if it is not)
+  LLM:   provider=${LLM_PROVIDER:-ollama}  model=${LLM_MODEL:-qwen2.5:7b-instruct-q4_K_M}
+         (ollama needs 'ollama serve'; hosted providers need their API key set)
 
   Press Ctrl+C to stop the app processes.
 ────────────────────────────────────────────────────────────

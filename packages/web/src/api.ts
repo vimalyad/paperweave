@@ -2,10 +2,15 @@ import type { PaywalledEntry, PipelineResult, ProgressEvent } from "./types.js";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "";
 
+// Sent on fetch calls so a free-tier ngrok tunnel skips its browser-warning
+// interstitial (which would otherwise replace the JSON response with HTML).
+// Harmless when the backend is served any other way.
+const TUNNEL_HEADERS = { "ngrok-skip-browser-warning": "true" } as const;
+
 export async function startResearch(query: string): Promise<{ jobId: string; projectId: string }> {
   const res = await fetch(`${API_BASE}/research`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...TUNNEL_HEADERS },
     body: JSON.stringify({ query }),
   });
   if (!res.ok) throw new Error(`Engine returned ${res.status}`);
@@ -44,7 +49,7 @@ export interface JobStatus {
 }
 
 export async function getStatus(jobId: string): Promise<JobStatus> {
-  const res = await fetch(`${API_BASE}/research/${jobId}`);
+  const res = await fetch(`${API_BASE}/research/${jobId}`, { headers: { ...TUNNEL_HEADERS } });
   if (!res.ok) throw new Error(`Status ${res.status}`);
   return res.json();
 }
@@ -56,7 +61,7 @@ export async function uploadPdf(input: {
 }): Promise<void> {
   const res = await fetch(`${API_BASE}/uploads`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...TUNNEL_HEADERS },
     body: JSON.stringify(input),
   });
   if (!res.ok) throw new Error(`Upload failed (${res.status})`);
