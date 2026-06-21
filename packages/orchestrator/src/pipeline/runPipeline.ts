@@ -103,11 +103,19 @@ export async function runPipeline(
   // streams the PDF directly from MinIO/S3, so large PDFs are never buffered or
   // base64-inflated through the orchestrator (Phase 4's streaming intent).
   emit(5, "Ingestion & Parsing", "start");
+  // Cap how many resolved papers we ingest. Each paper is a long, sequential run
+  // of per-chunk LLM calls, so a large set is a slow, heavy job; MAX_INGEST_DOCS
+  // bounds that (0/unset = no cap). Top-ranked papers come first, so a small cap
+  // keeps the most relevant evidence.
+  const maxDocs = Number(process.env.MAX_INGEST_DOCS) || Infinity;
   let claimsExtracted = 0;
   let ingestFailures = 0;
+  let ingestAttempted = 0;
   for (const entry of resolution.manifest) {
     if (entry.status !== "RESOLVED_CACHE" && entry.status !== "RESOLVED_DOWNLOAD") continue;
     if (!entry.storagePointer) continue;
+    if (ingestAttempted >= maxDocs) break;
+    ingestAttempted += 1;
     try {
       const res = await deps.parsing.ingest({
         projectId: request.projectId,
