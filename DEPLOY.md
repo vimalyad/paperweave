@@ -154,6 +154,7 @@ S3_REGION=us-east-1
 CORS_ORIGINS=https://your-site.netlify.app
 MAX_INGEST_DOCS=4               # keep runs fast/bounded
 MAX_CHUNKS_PER_DOC=12
+GATEWAY_TIMEOUT_MS=25000        # 4s default starves Phase 2 on a slow link (0 candidates)
 ```
 
 `start.sh` defaults `RANKING/PARSING/SYNTHESIS_SERVICE_URL` to localhost and
