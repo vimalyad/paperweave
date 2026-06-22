@@ -51,10 +51,13 @@ class QdrantClaimStore:
     """Stores claims as points with payload indexing on projectId / documentDoi /
     claimClassification (Phase 5 §4.1)."""
 
-    def __init__(self, url: str, collection: str = "claims", dim: int = 384) -> None:
+    def __init__(
+        self, url: str, collection: str = "claims", dim: int = 384, *, api_key: str | None = None
+    ) -> None:
         from qdrant_client import QdrantClient
 
-        self.client = QdrantClient(url=url)
+        # api_key is required for Qdrant Cloud, omitted for a local/docker Qdrant.
+        self.client = QdrantClient(url=url, api_key=api_key)
         self.collection = collection
         self._default_dim = dim
         # Create lazily on first upsert, sized to the ACTUAL embedding dimension.

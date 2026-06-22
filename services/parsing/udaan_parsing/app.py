@@ -37,7 +37,7 @@ def _deps():
         _llm = create_llm_provider(cfg)
         _embed = create_embedding_provider(cfg)
         try:
-            _store = QdrantClaimStore(cfg.qdrant_url)
+            _store = QdrantClaimStore(cfg.qdrant_url, api_key=cfg.qdrant_api_key)
         except Exception:
             _store = InMemoryClaimStore()
         try:
