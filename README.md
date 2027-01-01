@@ -10,7 +10,7 @@ traces to a real passage in a real paper.
 > in a single **free, CPU-only Hugging Face Docker Space** (no GPU, no local model
 > weights, no self-hosted databases). The full self-hosted stack — own models
 > (Ollama, Docling, sentence-transformers, a local cross-encoder) and local infra
-> (docker-compose, MinIO, Redis/BullMQ) — lives on the **[`local-infra`](https://github.com/vimalyad/udaan-research-agent/tree/local-infra)** branch.
+> (docker-compose, MinIO, Redis/BullMQ) — lives on the **[`local-infra`](https://github.com/vimalyad/paperweave/tree/local-infra)** branch.
 
 ## Architecture at a glance
 
