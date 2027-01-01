@@ -1,9 +1,10 @@
-# Udaan Research Agent
+# PaperWeave
 
-An AI Research Synthesis Engine: turn a research question into a fully-sourced,
-traceable research brief — then **chat with the papers behind it**. The core
-guarantee is **zero-hallucination traceability**: every claim in the output
-traces to a real passage in a real paper.
+PaperWeave turns a research question into a brief with links to source passages. It retrieves candidate papers, ranks them, extracts text and lets you ask follow-up questions about the evidence.
+
+[Architecture](#architecture-at-a-glance) · [Pipeline](#pipeline) · [Deployment](DEPLOY.md) · [Contributing](CONTRIBUTING.md)
+
+To evaluate a brief, choose one claim and read its cited passage in context. Check that the population, conditions and limitations in the paper match the summary. A linked passage makes the claim inspectable, but it cannot guarantee a correct interpretation.
 
 > ### `main` is the hosted-only build — external APIs + Hugging Face
 > Every heavy step runs on a **managed/external API**, so the whole backend fits
